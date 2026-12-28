@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>内容包编辑器 · 木子涵工作台</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+:root{
+  --bg:#EDF4F9; --ink:#15324A; --ink-soft:#3B566C; --muted:#5E7688; --faint:#8BA0B0;
+  --line:#D7E5EE; --line-strong:#C2D6E3; --card:#FFFFFF;
+  --blue:#3379A6; --blue-deep:#215C84; --blue-soft:#E3F0F8; --blue-wash:#F0F7FB; --blue-mist:#CFE4F1;
+  --seal:#AF5539; --seal-soft:#FBEEE8; --teal:#2A8372; --teal-soft:#E2F3EE; --danger:#B0453A; --danger-soft:#FBEBE8;
+  --gold:#9E7A3C; --gold-soft:#F8F1E3;
+  --serif:"Noto Serif SC","Source Han Serif SC","Songti SC","STSong","SimSun",Georgia,serif;
+  --sans:"Inter","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:1.6;color:var(--ink);
+  background:radial-gradient(1100px 520px at 88% -10%,#FFFFFF 0%,rgba(255,255,255,0) 62%),linear-gradient(180deg,#F2F8FB 0%,#ECF4F9 46%,#E9F1F7 100%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased;padding-bottom:96px}
+.top{max-width:1020px;margin:0 auto;padding:30px 22px 8px;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.seal{width:46px;height:46px;border-radius:13px;background:linear-gradient(160deg,#BF6245,#A24A30);color:#FFF8F3;display:grid;place-items:center;font-family:var(--serif);font-size:23px;font-weight:600;box-shadow:0 10px 22px -12px rgba(160,74,48,.7);flex:none}
+.brand h1{font-family:var(--serif);font-size:27px;font-weight:600;letter-spacing:.03em;margin:0;line-height:1.25}
+.brand p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+main{max-width:1020px;margin:0 auto;padding:8px 22px 0;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 2px rgba(21,50,74,.04),0 20px 44px -30px rgba(21,50,74,.28);padding:20px 22px}
+.intro h2{font-family:var(--serif);font-size:18px;margin:0 0 8px;font-weight:600}
+.intro ol{margin:0 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:4px;font-size:13.5px;color:var(--ink-soft)}
+.intro .hint{margin:0;font-size:12.5px;color:var(--muted);background:var(--blue-wash);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.setup{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap}
+.setup label{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.setup .tip{font-size:12px;color:var(--muted)}
+#rangeText{font-size:12.5px;color:var(--muted)}
+input[type="date"],input[type="text"],input[type="url"],select,textarea{font:inherit;font-size:14px;color:var(--ink);background:#fff;border:1px solid var(--line-strong);border-radius:10px;padding:8px 10px;width:100%;min-width:0;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(51,121,166,.14)}
+textarea{resize:vertical;line-height:1.7}
+input[readonly]{background:#F4F8FB;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:999px;height:38px;padding:0 18px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:linear-gradient(180deg,#3D84B1,#2A6A94);color:#fff;box-shadow:0 12px 22px -14px rgba(33,90,128,.8)}
+.btn.primary:hover{background:linear-gradient(180deg,#3780AD,#236088)}
+.btn.soft{background:var(--blue-soft);color:var(--blue-deep);border-color:var(--blue-mist)}
+.btn.soft:hover{background:#D6E9F5}
+.btn.ghost{background:#fff;color:var(--ink-soft);border-color:var(--line-strong)}
+.btn.ghost:hover{background:var(--blue-wash);border-color:var(--blue-mist)}
+.btn.sm{height:32px;padding:0 13px;font-size:12.5px}
+.slot{padding:0;overflow:hidden}
+.slot.is-filled{border-color:var(--blue-mist)}
+.slot-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:13px 20px;background:linear-gradient(180deg,#FAFDFE,#F2F8FC);border-bottom:1px solid var(--line)}
+.slot-title{display:flex;align-items:center;gap:10px}
+.slot-num{font-family:var(--serif);font-size:16px;font-weight:600;letter-spacing:.02em}
+.slot-date{font-size:12px;color:var(--muted)}
+.slot-tools{display:flex;align-items:center;gap:10px}
+.link-btn{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:2px 4px;text-decoration:underline;text-underline-offset:2px}
+.link-btn:hover{color:var(--danger)}
+.slot-body{padding:16px 20px 18px;display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:12px}
+.row-4{grid-template-columns:150px 1fr 1fr 180px}
+.row-2{grid-template-columns:1fr 1fr}
+.fld{display:flex;flex-direction:column;gap:5px;min-width:0}
+.fld>span{font-size:12px;font-weight:600;color:var(--ink-soft);letter-spacing:.02em;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.fld em{font-style:normal;font-size:10.5px;font-weight:600;color:var(--seal);background:var(--seal-soft);border-radius:5px;padding:1px 6px}
+.fld small{font-weight:400;color:var(--faint);margin-left:auto}
+.err{margin:0;font-size:12px;color:var(--danger);background:var(--danger-soft);border-radius:8px;padding:6px 10px}
+.adv summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--ink-soft)}
+.adv p{font-size:12px;color:var(--muted);margin:8px 0}
+.adv textarea{min-height:84px;font-family:"SFMono-Regular",Consolas,monospace;font-size:12.5px}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(252,254,255,.94);backdrop-filter:blur(10px);border-top:1px solid var(--line);box-shadow:0 -12px 30px -22px rgba(21,50,74,.35)}
+.bar-in{max-width:1020px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.bar-info{display:flex;flex-direction:column;gap:1px;min-width:0}
+.bar-info b{font-size:13.5px}
+.bar-info span{font-size:12px;color:var(--muted)}
+.bar-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+@media (max-width:760px){
+  .row-4{grid-template-columns:1fr 1fr}
+  .row-2{grid-template-columns:1fr}
+  .top{padding-top:22px}
+  .bar-actions{width:100%}
+  .bar-actions .btn{flex:1;padding:0 8px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="seal">木</span>
+    <div>
+      <h1>内容包编辑器</h1>
+      <p>在电脑上填好本周 7 天要推的文章，生成 <b>pack.json</b>，上传到网站即可。不用手写代码。</p>
+    </div>
+  </div>
+  <div>
+    <button type="button" class="btn ghost" id="loadBtn">载入已生成的 pack.json</button>
+    <input type="file" id="loadFile" accept=".json,application/json" hidden>
+  </div>
+</header>
+
+<main>
+  <section class="card intro">
+    <h2>三步完成</h2>
+    <ol>
+      <li><b>选起始日期</b>（默认已填好下周一），再点「按起始日期顺排 7 天」，7 天的日期就排好了。</li>
+      <li><b>每天填一篇</b>：栏目、类型、标题、摘录（3～8 句即可）、出处、原文链接，最推荐填「想一想」问题。空着没填的日期会自动跳过，那天照常用内置书库轮换。</li>
+      <li><b>点底部「生成并下载 pack.json」</b>，把下载到的文件上传到网站 <code>content</code> 文件夹（覆盖原来的 pack.json）。手机打开工作台点「更新内容」即可看到。</li>
+    </ol>
+    <p class="hint">小提醒：公众号文章请把标题、你喜欢的几句摘录、作者/公众号名和文章链接填进来，不要把整篇原文复制进来；全文留在微信里读。每天最多一篇。</p>
+  </section>
+
+  <section class="card setup">
+    <label>起始日期 <input type="date" id="startDate" style="width:160px"></label>
+    <button type="button" class="btn soft sm" id="applyDates">按起始日期顺排 7 天</button>
+    <span id="rangeText"></span>
+    <span class="tip" style="flex:1 1 100%">每篇的「编号」会按“日期 + 第几天”自动生成，重新上传同一周时会覆盖更新，不会重复。</span>
+  </section>
+
+  <div id="slots" style="display:flex;flex-direction:column;gap:14px"></div>
+
+  <details class="card adv">
+    <summary>高级：节假日安排（一般不用动）</summary>
+    <p>只有以后某一年份的放假安排还没有内置到工作台时，才需要在这里补充。格式是一个 JSON 对象，例如：<code>{"2028":{"off":{"2028-01-01":"元旦"},"work":["2028-01-02"]}}</code>；不填就沿用工作台内置的官方安排。</p>
+    <textarea id="holidaysInput" spellcheck="false" placeholder="留空即可；需要时再填"></textarea>
+    <p class="err" id="holidaysErr" hidden></p>
+  </details>
+</main>
+
+<footer class="bar">
+  <div class="bar-in">
+    <div class="bar-info">
+      <b id="summary">已填写 0 篇</b>
+      <span id="status">填好后点右侧按钮生成 pack.json</span>
+    </div>
+    <div class="bar-actions">
+      <button type="button" class="btn ghost" id="clearBtn">清空全部</button>
+      <button type="button" class="btn soft" id="copyBtn">复制 JSON</button>
+      <button type="button" class="btn primary" id="downloadBtn">生成并下载 pack.json</button>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var CHANNELS = [
+    { id: 'mao', name: '毛选（毛泽东选集）' },
+    { id: 'wenshi', name: '文史' },
+    { id: 'shici', name: '诗词古文' }
+  ];
+  var KINDS = ['摘录', '原文', '话题'];
+  var SLOT_COUNT = 7;
+  var slotsEl = document.getElementById('slots');
+  var startInput = document.getElementById('startDate');
+  var rangeText = document.getElementById('rangeText');
+  var summaryEl = document.getElementById('summary');
+  var statusEl = document.getElementById('status');
+  var holidaysInput = document.getElementById('holidaysInput');
+  var holidaysErr = document.getElementById('holidaysErr');
+
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateStrOf(d) { return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()); }
+  function parseDate(ds) { var p = ds.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function addDays(ds, n) { var d = parseDate(ds); d.setDate(d.getDate() + n); return dateStrOf(d); }
+  function isValidDate(ds) { return /^\d{4}-\d{2}-\d{2}$/.test(ds) && dateStrOf(parseDate(ds)) === ds; }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function weekdayLabel(ds) { var names = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']; return names[parseDate(ds).getDay()]; }
+  function defaultStart() {
+    var d = new Date();
+    var wd = d.getDay(); // 0 日 1 一 ...
+    var ahead = (8 - wd) % 7; // 周一为 0，周二 6 ... 周日 1
+    d.setDate(d.getDate() + ahead);
+    return dateStrOf(d);
+  }
+  function channelOptions(sel) {
+    return CHANNELS.map(function (c) { return '<option value="' + c.id + '"' + (c.id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+  }
+  function kindOptions(sel) {
+    return KINDS.map(function (k) { return '<option' + (k === sel ? ' selected' : '') + '>' + k + '</option>'; }).join('');
+  }
+  function slotHtml(i) {
+    return '<article class="card slot" data-slot="' + i + '">' +
+      '<header class="slot-head">' +
+        '<div class="slot-title"><span class="slot-num">第 ' + (i + 1) + ' 天</span><span class="slot-date" data-role="slotDateLabel">未选日期</span></div>' +
+        '<div class="slot-tools"><button type="button" class="link-btn" data-role="clearSlot">清空这天</button></div>' +
+      '</header>' +
+      '<div class="slot-body">' +
+        '<div class="row row-4">' +
+          '<label class="fld"><span>日期</span><input type="date" data-f="date"></label>' +
+          '<label class="fld"><span>栏目</span><select data-f="channel">' + channelOptions('wenshi') + '</select></label>' +
+          '<label class="fld"><span>类型</span><select data-f="kind">' + kindOptions('摘录') + '</select></label>' +
+          '<label class="fld"><span>编号（自动）</span><input type="text" data-f="id" readonly placeholder="选日期后自动生成"></label>' +
+        '</div>' +
+        '<label class="fld"><span>标题 <em>必填</em></span><input type="text" data-f="title" maxlength="80" placeholder="例如：合抱之木，生于毫末"></label>' +
+        '<label class="fld"><span>摘录 / 正文 <em>必填</em><small data-role="textCount">0 / 3000</small></span><textarea data-f="text" rows="5" maxlength="3000" placeholder="放 3～8 句最打动你的话；也可以写一段你自己的阅读话题。全文请留在微信收藏或原文里。"></textarea></label>' +
+        '<div class="row row-2">' +
+          '<label class="fld"><span>出处 / 作者 / 公众号</span><input type="text" data-f="source" maxlength="120" placeholder="例如：老子《道德经》第六十四章；或公众号名称 + 作者"></label>' +
+          '<label class="fld"><span>原文链接（可选）</span><input type="url" data-f="link" maxlength="500" placeholder="https://… 公众号文章可粘贴文章链接"></label>' +
+        '</div>' +
+        '<label class="fld"><span>想一想（每天一个引发思考的问题，强烈推荐）</span><textarea data-f="question" rows="2" maxlength="240" placeholder="例如：这个月最想推进的那件事，今天能迈出的“足下”一小步是什么？"></textarea></label>' +
+        '<label class="fld"><span>小注（可选）</span><input type="text" data-f="note" maxlength="200" placeholder="一句补充说明，例如：本周读到的一篇公众号文章"></label>' +
+        '<p class="err" data-role="slotErr" hidden></p>' +
+      '</div>' +
+    '</article>';
+  }
+  function buildSlots() {
+    var html = '';
+    for (var i = 0; i < SLOT_COUNT; i++) html += slotHtml(i);
+    slotsEl.innerHTML = html;
+    for (var j = 0; j < SLOT_COUNT; j++) {
+      var slot = getSlot(j);
+      var dateEl = slot.querySelector('[data-f="date"]');
+      dateEl.addEventListener('change', onSlotChanged.bind(null, j, 'date'));
+      slot.querySelector('[data-f="title"]').addEventListener('input', refreshMeta);
+      slot.querySelector('[data-f="text"]').addEventListener('input', refreshMeta);
+      slot.querySelector('[data-f="question"]').addEventListener('input', refreshMeta);
+      slot.querySelector('[data-role="clearSlot"]').addEventListener('click', clearSlot.bind(null, j));
+    }
+  }
+  function getSlot(i) { return slotsEl.querySelector('[data-slot="' + i + '"]'); }
+  function fieldVal(i, name) { return getSlot(i).querySelector('[data-f="' + name + '"]').value; }
+  function setFieldVal(i, name, val) { getSlot(i).querySelector('[data-f="' + name + '"]').value = val || ''; }
+  function isSlotEmpty(i) {
+    return ['title', 'text', 'source', 'note', 'question', 'link'].every(function (f) { return !String(fieldVal(i, f)).trim(); });
+  }
+  function autoIdFor(i) {
+    var d = fieldVal(i, 'date');
+    if (!isValidDate(d)) return '';
+    return 'pack-' + d.replace(/-/g, '') + '-' + (i + 1);
+  }
+  function syncSlotMeta(i) {
+    var slot = getSlot(i);
+    var d = fieldVal(i, 'date');
+    var label = slot.querySelector('[data-role="slotDateLabel"]');
+    var idEl = slot.querySelector('[data-f="id"]');
+    if (isValidDate(d)) label.textContent = d + ' · ' + weekdayLabel(d);
+    else label.textContent = '未选日期';
+    if (idEl.dataset.auto !== '0') {
+      idEl.dataset.auto = '1';
+      idEl.value = autoIdFor(i);
+    }
+    var countEl = slot.querySelector('[data-role="textCount"]');
+    countEl.textContent = fieldVal(i, 'text').length + ' / 3000';
+    slot.classList.toggle('is-filled', !isSlotEmpty(i));
+    var errEl = slot.querySelector('[data-role="slotErr"]');
+    if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+  }
+  function onSlotChanged(i, name) {
+    if (name === 'date') {
+      var idEl = getSlot(i).querySelector('[data-f="id"]');
+      idEl.dataset.auto = '1';
+    }
+    syncSlotMeta(i);
+    refreshMeta();
+  }
+  function clearSlot(i) {
+    ['title', 'text', 'source', 'note', 'question', 'link'].forEach(function (f) { setFieldVal(i, f, ''); });
+    getSlot(i).querySelector('[data-f="channel"]').value = 'wenshi';
+    getSlot(i).querySelector('[data-f="kind"]').value = '摘录';
+    var idEl = getSlot(i).querySelector('[data-f="id"]');
+    idEl.dataset.auto = '1';
+    syncSlotMeta(i);
+    refreshMeta();
+  }
+  function refreshMeta() {
+    var filled = 0, dated = 0;
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      var slot = getSlot(i);
+      var empty = isSlotEmpty(i);
+      slot.classList.toggle('is-filled', !empty);
+      if (!empty) { filled++; if (isValidDate(fieldVal(i, 'date'))) dated++; }
+      var countEl = slot.querySelector('[data-role="textCount"]');
+      countEl.textContent = fieldVal(i, 'text').length + ' / 3000';
+    }
+    summaryEl.textContent = '已填写 ' + filled + ' 篇' + (filled ? '（其中 ' + dated + ' 篇排了日期）' : '');
+  }
+  function updateRangeText() {
+    var s = startInput.value;
+    if (!isValidDate(s)) { rangeText.textContent = ''; return; }
+    rangeText.textContent = '这一周：' + s + '（' + weekdayLabel(s) + '）至 ' + addDays(s, 6) + '（' + weekdayLabel(addDays(s, 6)) + '）';
+  }
+  function applyDates() {
+    var s = startInput.value;
+    if (!isValidDate(s)) { statusEl.textContent = '请先选择一个有效的起始日期'; return; }
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      setFieldVal(i, 'date', addDays(s, i));
+      getSlot(i).querySelector('[data-f="id"]').dataset.auto = '1';
+      syncSlotMeta(i);
+    }
+    refreshMeta();
+    statusEl.textContent = '7 天的日期已顺排好（' + s + ' 起）。';
+  }
+  function showSlotError(i, msg) {
+    var errEl = getSlot(i).querySelector('[data-role="slotErr"]');
+    if (errEl) { errEl.textContent = msg; errEl.hidden = false; }
+  }
+  function clearErrors() {
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      var errEl = getSlot(i).querySelector('[data-role="slotErr"]');
+      if (errEl) { errEl.hidden = true; errEl.textContent = ''; }
+    }
+    holidaysErr.hidden = true; holidaysErr.textContent = '';
+  }
+  function parseHolidays() {
+    var raw = holidaysInput.value.trim();
+    if (!raw) return {};
+    var obj;
+    try { obj = JSON.parse(raw); } catch (e) { throw new Error('节假日安排的 JSON 写得不对（检查括号、引号和逗号）'); }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('节假日安排应该是一个按年份分组的对象');
+    Object.keys(obj).forEach(function (y) {
+      if (!/^\d{4}$/.test(y)) throw new Error('节假日安排的年份要写成 4 位数字，例如 "2028"');
+      var v = obj[y];
+      if (!v || typeof v !== 'object') throw new Error(y + ' 年的节假日安排格式不对');
+      if (v.off && typeof v.off !== 'object') throw new Error(y + ' 年的 off 应该是 { "日期": "节日名" }');
+      if (v.work && !Array.isArray(v.work)) throw new Error(y + ' 年的 work 应该是日期数组');
+    });
+    return obj;
+  }
+  function collectPack() {
+    clearErrors();
+    var filled = 0, errors = 0, firstErrorEl = null;
+    var entries = [];
+    var dateSeen = {};
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      var slot = getSlot(i);
+      if (isSlotEmpty(i)) continue;
+      filled++;
+      var msgs = [];
+      var date = fieldVal(i, 'date').trim();
+      var title = fieldVal(i, 'title').trim();
+      var text = fieldVal(i, 'text').trim();
+      var link = fieldVal(i, 'link').trim();
+      if (!isValidDate(date)) msgs.push('请选日期');
+      else if (dateSeen[date]) msgs.push('和前面的第 ' + dateSeen[date] + ' 天排在了同一天，同一天只能排一篇');
+      if (!title) msgs.push('标题没填');
+      if (!text) msgs.push('摘录/正文没填');
+      if (link && !/^https?:\/\//i.test(link)) msgs.push('原文链接要以 http:// 或 https:// 开头，或留空');
+      if (msgs.length) {
+        errors++;
+        showSlotError(i, '请修改：' + msgs.join('；'));
+        if (!firstErrorEl) firstErrorEl = slot;
+        continue;
+      }
+      dateSeen[date] = i + 1;
+      var idEl = slot.querySelector('[data-f="id"]');
+      var id = idEl.value.trim();
+      if (!id || id.indexOf('pack-') !== 0) id = autoIdFor(i);
+      entries.push({
+        id: id,
+        date: date,
+        channel: fieldVal(i, 'channel'),
+        kind: fieldVal(i, 'kind'),
+        title: title,
+        source: fieldVal(i, 'source').trim(),
+        text: text,
+        note: fieldVal(i, 'note').trim(),
+        question: fieldVal(i, 'question').trim(),
+        link: link
+      });
+    }
+    if (!filled) { statusEl.textContent = '还空着：请至少完整填写 1 篇（标题 + 摘录/正文）。'; return null; }
+    if (errors) {
+      statusEl.textContent = '有 ' + errors + ' 天没填完整，请看红字提示。';
+      if (firstErrorEl && firstErrorEl.scrollIntoView) firstErrorEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return null;
+    }
+    var holidays;
+    try { holidays = parseHolidays(); }
+    catch (e) { holidaysErr.textContent = e.message; holidaysErr.hidden = false; statusEl.textContent = '节假日安排有误，请看提示。'; return null; }
+    var pack = {
+      packVersion: 'week-' + (isValidDate(startInput.value) ? startInput.value : dateStrOf(new Date())),
+      updatedAt: new Date().toISOString(),
+      entries: entries,
+      holidays: holidays
+    };
+    return pack;
+  }
+  function downloadPack() {
+    var pack = collectPack();
+    if (!pack) return;
+    var text = JSON.stringify(pack, null, 2);
+    var blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url; a.download = 'pack.json'; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 2000);
+    statusEl.textContent = '已生成 pack.json（' + pack.entries.length + ' 篇）。下一步：上传到网站 content 文件夹，覆盖原来的 pack.json。';
+  }
+  function copyJson() {
+    var pack = collectPack();
+    if (!pack) return;
+    var text = JSON.stringify(pack, null, 2);
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      statusEl.textContent = ok ? '已复制 JSON 到剪贴板。' : '复制失败，请点「生成并下载 pack.json」。';
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { statusEl.textContent = '已复制 JSON 到剪贴板。'; }, fallback);
+    } else fallback();
+  }
+  function loadPackFile(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var obj;
+      try { obj = JSON.parse(String(reader.result || '')); } catch (e) { statusEl.textContent = '这个文件不是有效的 JSON，读不出来。'; return; }
+      if (!obj || !Array.isArray(obj.entries) || !obj.entries.length) { statusEl.textContent = '这个文件里没有 entries 文章列表。'; return; }
+      clearAll(true);
+      var list = obj.entries.slice(0, SLOT_COUNT);
+      var earliest = '';
+      list.forEach(function (e, i) {
+        if (!e || typeof e !== 'object') return;
+        setFieldVal(i, 'title', e.title);
+        setFieldVal(i, 'text', e.text);
+        setFieldVal(i, 'source', e.source);
+        setFieldVal(i, 'note', e.note);
+        setFieldVal(i, 'question', e.question);
+        setFieldVal(i, 'link', e.link);
+        var ch = getSlot(i).querySelector('[data-f="channel"]');
+        if (['mao', 'wenshi', 'shici'].indexOf(e.channel) >= 0) ch.value = e.channel;
+        var kd = getSlot(i).querySelector('[data-f="kind"]');
+        if (KINDS.indexOf(e.kind) >= 0) kd.value = e.kind;
+        if (isValidDate(e.date)) {
+          setFieldVal(i, 'date', e.date);
+          if (!earliest || e.date < earliest) earliest = e.date;
+        }
+        var idEl = getSlot(i).querySelector('[data-f="id"]');
+        if (typeof e.id === 'string' && e.id) { idEl.value = e.id; idEl.dataset.auto = '0'; }
+        syncSlotMeta(i);
+      });
+      if (earliest) { startInput.value = earliest; updateRangeText(); }
+      refreshMeta();
+      statusEl.textContent = '已载入 ' + list.length + ' 篇' + (obj.entries.length > SLOT_COUNT ? '（原文件共 ' + obj.entries.length + ' 篇，这里只显示前 ' + SLOT_COUNT + ' 篇）' : '') + '，可以修改后再生成。';
+    };
+    reader.onerror = function () { statusEl.textContent = '读取文件失败，请重试。'; };
+    reader.readAsText(file, 'utf-8');
+  }
+  function clearAll(silent) {
+    for (var i = 0; i < SLOT_COUNT; i++) {
+      ['title', 'text', 'source', 'note', 'question', 'link'].forEach(function (f) { setFieldVal(i, f, ''); });
+      setFieldVal(i, 'date', '');
+      getSlot(i).querySelector('[data-f="channel"]').value = 'wenshi';
+      getSlot(i).querySelector('[data-f="kind"]').value = '摘录';
+      var idEl = getSlot(i).querySelector('[data-f="id"]');
+      idEl.dataset.auto = '1';
+      syncSlotMeta(i);
+    }
+    holidaysInput.value = '';
+    refreshMeta();
+    if (!silent) statusEl.textContent = '已清空全部内容。';
+  }
+
+  buildSlots();
+  startInput.value = defaultStart();
+  updateRangeText();
+  applyDates();
+  refreshMeta();
+  statusEl.textContent = '日期已排好；填好内容后点「生成并下载 pack.json」。';
+
+  startInput.addEventListener('change', updateRangeText);
+  document.getElementById('applyDates').addEventListener('click', applyDates);
+  document.getElementById('downloadBtn').addEventListener('click', downloadPack);
+  document.getElementById('copyBtn').addEventListener('click', copyJson);
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    if (window.confirm('确定清空这 7 天填写的所有内容吗？')) clearAll(false);
+  });
+  document.getElementById('loadBtn').addEventListener('click', function () { document.getElementById('loadFile').click(); });
+  document.getElementById('loadFile').addEventListener('change', function (e) {
+    var f = e.target.files && e.target.files[0];
+    if (f) loadPackFile(f);
+    e.target.value = '';
+  });
+})();
+</script>
+</body>
+</html>

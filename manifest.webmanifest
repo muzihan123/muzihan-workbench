@@ -1,0 +1,18 @@
+{
+  "name": "木子涵 · 个人工作台",
+  "short_name": "木子涵",
+  "description": "每日阅读（毛选 · 文史 · 诗词古文，内置 500 篇）、事项管理、日历、看板与记账；每日内容可随内容包更新。",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#EDF4F9",
+  "theme_color": "#EDF4F9",
+  "lang": "zh-CN",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
