@@ -1,7 +1,7 @@
 /* 木子涵工作台 · Service Worker
    作用：把页面和图标缓存到手机里，没网也能打开；联网时自动取最新页面。
    每次发布新版本时，把下面的版本号改一下（例如 v3.0.1）。 */
-const CACHE = 'mzh-workbench-v3.1.0';
+const CACHE = 'mzh-workbench-v3.1.1';
 const ASSETS = [
   './',
   './index.html',

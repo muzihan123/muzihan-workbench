@@ -5280,6 +5280,7 @@ details.sql-details[open] summary::after{content:"收起"}
     if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') throw new AppError('URL 必须以 https:// 开头。', 'VALIDATION');
     if (!parsed.hostname) throw new AppError('URL 缺少域名，请检查是否复制完整。', 'VALIDATION');
     if (/service_role/i.test(k)) throw new AppError('请不要填写 service_role key：它拥有最高权限，只应保存在服务器端。请改用 anon / publishable key。', 'VALIDATION');
+    if (/^sb_secret_/i.test(k)) throw new AppError('请不要填写 secret key（sb_secret_ 开头）：它拥有最高权限，只应保存在服务器端。请改用 anon / publishable key。', 'VALIDATION');
     return { url: u, key: k };
   }
   function translateHttpError(status, data, table) {
@@ -5299,7 +5300,10 @@ details.sql-details[open] summary::after{content:"收起"}
   async function apiRequest(cfg, table, query, opts) {
     opts = opts || {};
     const url = cfg.url + '/rest/v1/' + table + (query || '');
-    const headers = { apikey: cfg.key, Authorization: 'Bearer ' + cfg.key, Accept: 'application/json' };
+    // 旧版 anon key 是 JWT（eyJ 开头的三段），可同时放进 Authorization；
+    // 新版 publishable key（sb_publishable_…）不是 JWT，只能放 apikey 头，放进 Bearer 会被拒绝（Invalid JWT）。
+    const headers = { apikey: cfg.key, Accept: 'application/json' };
+    if (/^eyJ[A-Za-z0-9_-]*\./.test(cfg.key)) headers.Authorization = 'Bearer ' + cfg.key;
     if (opts.body !== undefined) headers['Content-Type'] = 'application/json';
     if (opts.prefer) headers.Prefer = opts.prefer;
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
